@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What should I eat today sia 🍜</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Eat Today" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:    #fff8f2;
+      --card:  #ffffff;
+      --text:  #2d1f14;
+      --text2: #9a7f70;
+      --pink:  #ff6b9d;
+      --peach: #ff9a6c;
+      --mint:  #5cc8a0;
+      --lav:   #a78bfa;
+      --yellow:#ffc53d;
+      --border:#f0e4da;
+      --r:     20px;
+    }
+
+    body {
+      font-family: "Nunito", sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 80px;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255,107,157,0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(167,139,250,0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(255,154,108,0.05) 0%, transparent 60%);
+    }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 44px; }
+    .header-emoji { font-size: 3rem; margin-bottom: 12px; display: block;
+      animation: bobble 3s ease-in-out infinite; }
+    @keyframes bobble {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%       { transform: translateY(-8px) rotate(3deg); }
+    }
+    .header h1 {
+      font-size: 2rem; font-weight: 900; color: var(--text); line-height: 1.2; letter-spacing: -0.5px;
+    }
+    .header h1 span { color: var(--pink); }
+    .header p { margin-top: 8px; color: var(--text2); font-size: 0.9rem; font-weight: 600; }
+
+    /* ── Steps ── */
+    .steps { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 28px; }
+
+    .step-label {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--text2); margin-bottom: 12px;
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--pink); color: #fff; font-size: 0.65rem;
+      margin-right: 7px;
+    }
+
+    /* Budget pills */
+    .budget-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    }
+    .budget-btn {
+      padding: 10px 6px; border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--card); color: var(--text2);
+      font-family: "Nunito", sans-serif; font-weight: 800; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.15s; text-align: center;
+    }
+    .budget-btn small { display: block; font-size: 0.62rem; font-weight: 600; color: var(--text2); margin-top: 2px; }
+    .budget-btn:hover { border-color: var(--pink); color: var(--pink); }
+    .budget-btn.active {
+      border-color: var(--pink); background: #fff0f5;
+      color: var(--pink); transform: scale(1.05);
+      box-shadow: 0 4px 16px rgba(255,107,157,0.2);
+    }
+
+    /* Cuisine pills */
+    .cuisine-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cuisine-btn {
+      padding: 8px 16px; border-radius: 50px;
+      border: 2px solid var(--border);
+      background: var(--card); color: var(--text);
+      font-family: "Nunito", sans-serif; font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .cuisine-btn:hover { border-color: var(--lav); color: var(--lav); }
+    .cuisine-btn.active {
+      border-color: var(--lav); background: #f3f0ff;
+      color: var(--lav);
+      box-shadow: 0 4px 14px rgba(167,139,250,0.2);
+    }
+
+    /* ── Generate button ── */
+    .gen-wrap { text-align: center; margin-top: 8px; }
+    #gen-btn {
+      font-family: "Nunito", sans-serif; font-weight: 900; font-size: 1.1rem;
+      padding: 18px 48px; border-radius: 50px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--pink) 0%, var(--peach) 100%);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(255,107,157,0.35), 0 2px 0 rgba(0,0,0,0.06);
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative; overflow: hidden;
+    }
+    #gen-btn::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+      border-radius: 50px;
+    }
+    #gen-btn:hover  { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(255,107,157,0.45); }
+    #gen-btn:active { transform: scale(0.97); }
+    #gen-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* ── Result card ── */
+    #result-wrap {
+      width: 100%; max-width: 520px; margin-top: 36px;
+      display: none;
+    }
+
+    /* Spinner */
+    #spinner {
+      background: var(--card); border-radius: var(--r);
+      border: 2px solid var(--border);
+      padding: 40px 30px; text-align: center;
+      display: none;
+    }
+    .spin-emoji { font-size: 2.5rem; display: block;
+      animation: spinEmoji 0.35s linear infinite; margin-bottom: 14px; }
+    @keyframes spinEmoji { to { transform: rotate(360deg); } }
+    .spin-names {
+      font-size: 1rem; font-weight: 800; color: var(--text2);
+      height: 28px; overflow: hidden;
+      animation: flicker 0.18s steps(1) infinite;
+    }
+    @keyframes flicker {
+      0%   { opacity: 1; }
+      50%  { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* Result */
+    #result-card {
+      background: var(--card); border-radius: var(--r);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      display: none;
+      animation: popIn 0.4s cubic-bezier(0.34,1.6,0.64,1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88) translateY(12px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0); }
+    }
+
+    .card-img {
+      width: 100%; height: 200px; object-fit: cover;
+      display: block;
+      background: #f0e4da;
+    }
+    .card-img-wrap { position: relative; overflow: hidden; }
+    .card-img-wrap::after {
+      content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 60px;
+      background: linear-gradient(to bottom, transparent, rgba(255,248,242,0.9));
+      pointer-events: none;
+    }
+
+    .card-top {
+      padding: 28px 28px 20px;
+      background: linear-gradient(135deg, #fff8f2 0%, #ffeef6 100%);
+      border-bottom: 2px solid var(--border);
+    }
+    .card-cuisine-row {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    }
+    .card-cuisine-label {
+      font-size: 0.78rem; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .card-rating {
+      display: flex; align-items: center; gap: 5px;
+      background: #fffbeb; border: 1.5px solid #ffd666;
+      border-radius: 50px; padding: 4px 10px;
+      font-size: 0.75rem; font-weight: 800; color: #d48806;
+    }
+    .card-rating-stars { color: #facc15; }
+
+    .card-name {
+      font-size: 1.6rem; font-weight: 900; color: var(--text); line-height: 1.2; margin-bottom: 6px;
+    }
+    .card-known {
+      font-size: 0.85rem; font-weight: 600; color: var(--text2);
+    }
+    .card-known strong { color: var(--pink); }
+
+    .card-bottom { padding: 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card-meta-row {
+      display: flex; gap: 14px; flex-wrap: wrap;
+    }
+    .meta-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; color: var(--text2);
+    }
+    .meta-pill .icon { font-size: 1rem; }
+
+    .card-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag {
+      font-size: 0.7rem; font-weight: 800; padding: 5px 12px;
+      border-radius: 50px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* tag colour map */
+    .tag-cute      { background: #fff0f6; color: #d63384; }
+    .tag-aesthetic { background: #fff0f6; color: #d63384; }
+    .tag-date      { background: #fdf2fa; color: #ae3ec9; }
+    .tag-splurge   { background: #fff9e6; color: #d48806; }
+    .tag-rated     { background: #f3fff6; color: #198754; }
+    .tag-michelin  { background: #f3fff6; color: #198754; }
+    .tag-iconic    { background: #fff3cd; color: #b45309; }
+    .tag-local     { background: #fff3cd; color: #b45309; }
+    .tag-cheap     { background: #e8fdf0; color: #0a7539; }
+    .tag-healthy   { background: #e8fdf0; color: #0a7539; }
+    .tag-hidden    { background: #eff6ff; color: #1d4ed8; }
+    .tag-fun       { background: #fef3c7; color: #92400e; }
+    .tag-comfort   { background: #fef3c7; color: #92400e; }
+    .tag-night     { background: #f5f0ff; color: #6d28d9; }
+    .tag-default   { background: #f1f5f9; color: #64748b; }
+
+    .card-budget-strip {
+      background: linear-gradient(135deg, var(--pink) 0%, var(--peach) 100%);
+      margin: 0 -28px -20px;
+      padding: 12px 28px;
+      font-size: 0.75rem; font-weight: 800; color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Again button */
+    .again-wrap { text-align: center; margin-top: 18px; }
+    #again-btn {
+      font-family: "Nunito", sans-serif; font-weight: 800; font-size: 0.85rem;
+      padding: 12px 32px; border-radius: 50px;
+      border: 2px solid var(--border); background: var(--card);
+      color: var(--text2); cursor: pointer;
+      transition: all 0.15s;
+    }
+    #again-btn:hover { border-color: var(--pink); color: var(--pink); }
+
+    /* ── No results ── */
+    #no-result {
+      text-align: center; padding: 40px; display: none;
+    }
+    #no-result p { font-size: 0.9rem; font-weight: 700; color: var(--text2); margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-emoji">🍜</span>
+  <h1>What should I eat<br><span>today sia?</span></h1>
+  <p>Curated Singapore restaurants · All 4★ and above</p>
+</div>
+
+<div class="steps">
+
+  <!-- Step 1: Budget -->
+  <div>
+    <div class="step-label"><span class="step-num">1</span> What's your budget?</div>
+    <div class="budget-grid">
+      <button class="budget-btn" data-budget="10">$10<small>per pax</small></button>
+      <button class="budget-btn" data-budget="20">$20<small>per pax</small></button>
+      <button class="budget-btn active" data-budget="30">$30<small>per pax</small></button>
+      <button class="budget-btn" data-budget="50">$50<small>per pax</small></button>
+      <button class="budget-btn" data-budget="100">$100<small>per pax</small></button>
+    </div>
+  </div>
+
+  <!-- Step 2: Cuisine (optional) -->
+  <div>
+    <div class="step-label"><span class="step-num">2</span> Any cuisine craving? <em style="font-size:0.65rem;font-weight:600;letter-spacing:0;color:var(--text2);text-transform:none;margin-left:2px;font-style:normal">(optional)</em></div>
+    <div class="cuisine-wrap">
+      <button class="cuisine-btn active" data-cuisine="all">✨ Surprise me</button>
+      {% for c in cuisines %}
+      <button class="cuisine-btn" data-cuisine="{{ c }}">{{ c }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Step 3: Generate -->
+  <div class="gen-wrap">
+    <button id="gen-btn" onclick="generate()">🎲 Tell me where to eat!</button>
+  </div>
+
+</div>
+
+<!-- Result area -->
+<div id="result-wrap">
+  <!-- Spinner -->
+  <div id="spinner">
+    <span class="spin-emoji">🍽️</span>
+    <div class="spin-names" id="spin-names">deciding…</div>
+  </div>
+
+  <!-- Card -->
+  <div id="result-card">
+    <div class="card-img-wrap">
+      <img id="rc-img" class="card-img" src="" alt="Food photo" />
+    </div>
+    <div class="card-top">
+      <div class="card-cuisine-row">
+        <span class="card-cuisine-label" id="rc-cuisine"></span>
+        <span class="card-rating">
+          <span class="card-rating-stars">★</span>
+          <span id="rc-rating"></span> on Google
+        </span>
+      </div>
+      <div class="card-name" id="rc-name"></div>
+      <div class="card-known">Known for: <strong id="rc-known"></strong></div>
+    </div>
+    <div class="card-bottom">
+      <div class="card-meta-row">
+        <span class="meta-pill"><span class="icon">📍</span><span id="rc-area"></span></span>
+        <span class="meta-pill"><span class="icon">💸</span><span id="rc-budget"></span></span>
+      </div>
+      <div class="card-tags" id="rc-tags"></div>
+      <div class="card-budget-strip">
+        <span>🇸🇬 Singapore Restaurant</span>
+        <span id="rc-budget-strip"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="no-result">
+    <div style="font-size:2.5rem">😅</div>
+    <p>No restaurants found for that combo.<br>Try a bigger budget or different cuisine!</p>
+  </div>
+
+  <div class="again-wrap" id="again-wrap" style="display:none">
+    <button id="again-btn" onclick="generate()">🔄 Pick another</button>
+  </div>
+</div>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+let selectedBudget = 30;
+let selectedCuisine = "all";
+
+const CUISINE_IMG = {
+  "🍚 Hawker":         "singapore,hawker,food",
+  "🥢 Chinese":        "chinese,food,dim sum",
+  "🌶️ Malay":         "malay,food,rice",
+  "🫓 Indian":         "indian,food,curry",
+  "🍣 Japanese":       "japanese,food,ramen",
+  "🥩 Korean":         "korean,bbq,food",
+  "☕ Cafe / Western": "cafe,brunch,food",
+  "🍕 Italian":        "italian,pizza,pasta",
+  "🍜 Thai":           "thai,food,noodles",
+  "🍲 Vietnamese":     "vietnamese,pho,food",
+  "🌮 Fusion":         "restaurant,food,singapore",
+};
+
+// dummy names for spinner flicker
+const spinPool = [
+  "Checking Maxwell Food Centre…","Consulting the food gods…",
+  "Weighing up Din Tai Fung…","Considering Jumbo Seafood…",
+  "Asking the aunties…","Scanning all 12 cuisines…",
+  "Almost there…","Locking in your pick…",
+];
+
+// Budget buttons
+document.querySelectorAll(".budget-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".budget-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedBudget = parseInt(btn.dataset.budget);
+  });
+});
+
+// Cuisine buttons
+document.querySelectorAll(".cuisine-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".cuisine-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedCuisine = btn.dataset.cuisine;
+  });
+});
+
+function tagClass(tag) {
+  const t = tag.toLowerCase();
+  if (t.includes("cute"))     return "tag-cute";
+  if (t.includes("aesthetic"))return "tag-aesthetic";
+  if (t.includes("date"))     return "tag-date";
+  if (t.includes("splurge"))  return "tag-splurge";
+  if (t.includes("highly"))   return "tag-rated";
+  if (t.includes("michelin")) return "tag-michelin";
+  if (t.includes("iconic"))   return "tag-iconic";
+  if (t.includes("local"))    return "tag-local";
+  if (t.includes("cheap"))    return "tag-cheap";
+  if (t.includes("healthy"))  return "tag-healthy";
+  if (t.includes("hidden"))   return "tag-hidden";
+  if (t.includes("fun") || t.includes("lively") || t.includes("ayce")) return "tag-fun";
+  if (t.includes("comfort") || t.includes("brunch")) return "tag-comfort";
+  if (t.includes("night") || t.includes("late"))     return "tag-night";
+  return "tag-default";
+}
+
+function budgetLabel(max) {
+  if (max <= 15) return "Under $15/pax · Budget-friendly";
+  if (max <= 30) return "~$15–$30/pax · Mid-range";
+  if (max <= 60) return "~$30–$60/pax · Treat yourself";
+  return "$60+/pax · Splurge worthy";
+}
+
+async function generate() {
+  const genBtn = document.getElementById("gen-btn");
+  genBtn.disabled = true;
+
+  // show result area, show spinner
+  const wrap = document.getElementById("result-wrap");
+  const spinner = document.getElementById("spinner");
+  const card = document.getElementById("result-card");
+  const noResult = document.getElementById("no-result");
+  const againWrap = document.getElementById("again-wrap");
+
+  wrap.style.display = "block";
+  spinner.style.display = "block";
+  card.style.display = "none";
+  noResult.style.display = "none";
+  againWrap.style.display = "none";
+
+  // flicker names
+  let i = 0;
+  const spinEl = document.getElementById("spin-names");
+  const interval = setInterval(() => {
+    spinEl.textContent = spinPool[i % spinPool.length];
+    i++;
+  }, 220);
+
+  // wait a beat for drama
+  await new Promise(r => setTimeout(r, 1600));
+  clearInterval(interval);
+
+  try {
+    const url = `/api/pick?budget=${selectedBudget}&cuisine=${encodeURIComponent(selectedCuisine)}`;
+    const res = await fetch(url);
+
+    if (!res.ok) {
+      spinner.style.display = "none";
+      noResult.style.display = "block";
+      againWrap.style.display = "block";
+      genBtn.disabled = false;
+      return;
+    }
+
+    const d = await res.json();
+    if (d.error) {
+      spinner.style.display = "none";
+      noResult.style.display = "block";
+      againWrap.style.display = "block";
+      genBtn.disabled = false;
+      return;
+    }
+
+    // populate card
+    const imgKeyword = CUISINE_IMG[d.cuisine] || "food,restaurant";
+    const imgEl = document.getElementById("rc-img");
+    imgEl.src = "";
+    // use loremflickr for free cuisine-matched photos (no API key needed)
+    imgEl.src = `https://loremflickr.com/640/240/${encodeURIComponent(imgKeyword)}/all?random=${Date.now()}`;
+    imgEl.onerror = () => { imgEl.style.display = "none"; };
+    imgEl.style.display = "block";
+
+    document.getElementById("rc-cuisine").textContent = d.cuisine;
+    document.getElementById("rc-rating").textContent = d.rating.toFixed(1);
+    document.getElementById("rc-name").textContent = d.name;
+    document.getElementById("rc-known").textContent = d.known_for;
+    document.getElementById("rc-area").textContent = d.area;
+    document.getElementById("rc-budget").textContent = budgetLabel(d.budget_max).split("·")[0].trim();
+    document.getElementById("rc-budget-strip").textContent = budgetLabel(d.budget_max);
+    document.getElementById("rc-tags").innerHTML = d.tags.map(t =>
+      `<span class="tag ${tagClass(t)}">${t}</span>`).join("");
+
+    spinner.style.display = "none";
+    card.style.display = "block";
+    againWrap.style.display = "block";
+
+    // scroll to card
+    setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+  } catch(e) {
+    spinner.style.display = "none";
+    noResult.style.display = "block";
+    againWrap.style.display = "block";
+  }
+
+  genBtn.disabled = false;
+}
+</script>
+</body>
+</html>
